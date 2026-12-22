@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verdien Geld beim Zocken</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #03060c;
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .card-bg {
+            background: linear-gradient(180deg, #07101f 0%, #040812 100%);
+            border: 1px solid #122845;
+        }
+
+        .game-title {
+            color: #38bdf8;
+            text-shadow: 0 0 25px rgba(56, 189, 248, 0.35);
+        }
+
+        #game-over-overlay {
+            background: rgba(4, 8, 18, 0.95);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        #game-over-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cta-btn {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35);
+        }
+        .cta-btn:hover {
+            background: linear-gradient(180deg, #56c8fa 0%, #0369a1 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-36 pt-3 px-4 flex flex-col items-center">
+
+    <!-- Top Live Notification Banner -->
+    <div class="w-full text-center py-1.5 mb-3 text-[12px] text-slate-400 font-medium">
+        <span></span><span id="ticker-name" class="font-bold text-white">Jake R.</span> hat gerade <span id="ticker-amount" class="font-bold text-[#38bdf8]">$20.00</span> ausgezahlt — Direkt-Cashout
+    </div>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-md flex flex-col gap-5">
+
+        <!-- MAIN APP CARD -->
+        <section class="card-bg rounded-[2.2rem] p-7 flex flex-col items-center text-center shadow-2xl relative overflow-hidden">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-[2.2rem] overflow-hidden mb-5 shadow-[0_0_35px_rgba(56,189,248,0.4)] relative flex items-center justify-center">
+                <img src="assets/freecash-logo.webp" alt="Freecash Logo" class="w-full h-full object-cover">
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-[#040914] border border-[#122845] px-3.5 py-1.5 rounded-full text-[11px] mb-5">
+                <div class="flex text-sky-400 text-[10px] tracking-widest">★★★★★</div>
+                <span class="text-white font-extrabold ml-1">4.8</span>
+                <span class="text-slate-600 px-0.5">•</span>
+                <span class="text-slate-300">App Store</span>
+                <span class="text-slate-500 font-normal ml-0.5">(14,2k Bewertungen)</span>
+            </div>
+
+            <h1 class="text-[2.3rem] font-black tracking-tight leading-[1.1] mb-4">
+                <span class="text-white">Verdien dir Kohle</span><br>
+                <span class="game-title">beim Zocken</span>
+            </h1>
+
+            <p class="text-slate-400 text-xs sm:text-sm max-w-[290px] leading-relaxed mb-6 font-medium">
+                Spiele Games, erledige schnelle Challenges und zahle direkt ohne Minimum aus.
+            </p>
+
+            <div class="flex items-center gap-2 bg-[#08172b] border border-[#16365e] text-white px-4 py-2 rounded-full text-[11px] font-semibold">
+                <span class="w-2 h-2 rounded-full bg-[#38bdf8] animate-ping"></span>
+                <span class="text-[#38bdf8] font-black">1.845</span>
+                <span class="text-slate-300">Leute sind gerade aktiv dabei</span>
+            </div>
+        </section>
+
+        <!-- GAMEPLAY CANVAS SECTION -->
+        <section class="relative w-full h-[330px] rounded-[2.2rem] overflow-hidden border border-[#1b3a63] shadow-2xl">
+            <canvas id="gameplayCanvas" class="absolute inset-0 w-full h-full object-cover z-0"></canvas>
+            
+            <div class="relative z-10 flex justify-between items-start p-4">
+                <div class="bg-[#081324]/90 border border-[#1c3961] px-3.5 py-2 rounded-2xl flex flex-col items-center backdrop-blur-sm">
+                    <div class="text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mb-0.5">GUTHABEN</div>
+                    <div class="text-[#38bdf8] font-black text-xl leading-none">$<span id="earnedAmount">16.00</span></div>
+                </div>
+                
+                <div class="bg-[#081324]/90 border border-[#1c3961] px-3 py-1.5 rounded-full flex gap-1.5 mt-1 backdrop-blur-sm">
+                    <span class="text-sky-400 text-xs">💙</span>
+                    <span class="text-sky-400 text-xs">💙</span>
+                    <span class="text-sky-400 text-xs">💙</span>
+                </div>
+
+                <div class="bg-[#09192e]/90 border border-[#1e4370] px-3.5 py-2 rounded-2xl flex flex-col items-center backdrop-blur-sm">
+                    <div class="text-sky-300 font-black text-base leading-none">$2.00</div>
+                    <div class="text-[9px] text-slate-400 font-medium mt-0.5">pro Treffer</div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[92%] max-w-[360px] bg-[#071120]/90 border border-[#17365e] rounded-2xl p-3 backdrop-blur-md shadow-2xl flex items-center gap-3">
+                <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-[#0b213d] border border-[#1d4678] flex items-center justify-center text-[#38bdf8]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="5" y="11" width="14" height="10" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M8 11V7a4 4 0 018 0v4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="text-left flex-1 min-w-0">
+                    <div class="text-sm font-extrabold text-white leading-tight flex items-center gap-1.5">
+                        <span>Fruxela</span>
+                        <span class="text-slate-500 font-normal">—</span>
+                        <span class="text-[#38bdf8] font-black">Gesperrt</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-medium tracking-wide mt-0.5 truncate">
+                        Schaltet sich nach 4 Std. Spielzeit frei
+                    </div>
+                </div>
+            </div>
+
+            <!-- GAME OVER OVERLAY SCREEN -->
+            <div id="game-over-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center p-6">
+                <h2 class="text-3xl font-black text-white tracking-wider mb-2">GAME OVER</h2>
+                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">GESAMT VERDIENT</div>
+                <div class="text-5xl font-black text-[#38bdf8] mb-6">$86.00</div>
+                <div class="bg-[#09223d] border border-[#19538f] text-[#38bdf8] px-5 py-2 rounded-full text-xs font-bold tracking-wide">
+                    Direkt überwiesen
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS SECTION -->
+        <section class="card-bg rounded-[2.2rem] p-6 text-sm">
+            <h2 class="text-[11px] font-black text-slate-400 tracking-wider uppercase mb-5">SO FUNKTIONIERT'S</h2>
+            <ol class="space-y-4">
+                <li class="flex items-center gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-[#0c2747] text-[#38bdf8] font-black flex items-center justify-center text-xs">1</span>
+                    <div class="text-slate-200 font-semibold text-xs sm:text-sm">Erstelle dein Freecash-Konto <span class="text-slate-400 font-normal">(21+ angeben)</span></div>
+                </li>
+                <li class="flex items-start gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-[#0c2747] text-[#38bdf8] font-black flex items-center justify-center text-xs mt-0.5">2</span>
+                    <div class="text-slate-200 font-semibold text-xs sm:text-sm">
+                        Schließe mindestens 2 bis 5 Aufgaben ab
+                        <div class="text-slate-400 font-normal text-xs mt-0.5">(Spiele Games & erfülle Challenges)</div>
+                    </div>
+                </li>
+                <li class="flex items-center gap-4">
+                    <span class="flex-shrink-0 w-7 h-7 rounded-full bg-[#0c2747] text-[#38bdf8] font-black flex items-center justify-center text-xs">3</span>
+                    <div class="text-slate-200 font-semibold text-xs sm:text-sm">Zahle per PayPal, Venmo oder CashApp aus.</div>
+                </li>
+            </ol>
+        </section>
+
+        <!-- HIGHEST-PAYING OFFERS TODAY SECTION -->
+        <section class="card-bg rounded-[2.2rem] p-6">
+            <h2 class="text-[11px] font-black text-[#38bdf8] tracking-wider uppercase mb-5">TOP-ANGEBOTE HEUTE</h2>
+            
+            <div class="flex items-center gap-3.5 mb-5">
+                <div class="w-12 h-12 rounded-xl overflow-hidden bg-[#102847] border border-[#1d4575] shadow-md flex-shrink-0">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=150&q=80" alt="Games Collage" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-white text-base leading-tight">Werde fürs Zocken bezahlt</h3>
+                    <p class="text-xs text-slate-400">Registriere dich, um Spiele freizuschalten</p>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="bg-[#050d1a] border border-[#122845] rounded-2xl p-4 flex justify-between items-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">STUFE 1</div>
+                        <div class="font-bold text-white text-sm">Spiele 15 Min. lang</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Kostenlose Stufe</div>
+                    </div>
+                    <div class="text-2xl font-black text-[#38bdf8]">$15</div>
+                </div>
+
+                <div class="bg-[#050d1a] border border-[#122845] rounded-2xl p-4 flex justify-between items-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">STUFE 2</div>
+                        <div class="font-bold text-white text-sm">Erreiche Level 10</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Kostenlose Stufe</div>
+                    </div>
+                    <div class="text-2xl font-black text-[#38bdf8]">$25</div>
+                </div>
+
+                <div class="bg-[#050d1a] border border-[#122845] rounded-2xl p-4 flex justify-between items-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">STUFE 3</div>
+                        <div class="font-bold text-white text-sm">Erreiche Level 25</div>
+                        <div class="text-xs text-slate-400 mt-0.5 max-w-[200px]">Pro-Tipp: Spare ~4 Std. Grind mit einem kleinen In-Game-Kauf</div>
+                    </div>
+                    <div class="text-2xl font-black text-[#38bdf8]">$55</div>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 mt-4 leading-relaxed font-medium">
+                Du wirst für das Erreichen der Stufen bezahlt — nicht für deine Ausgaben. Käufe helfen dir nur, schneller voranzukommen.
+            </p>
+        </section>
+
+        <!-- STATS SECTION -->
+        <section class="card-bg rounded-[2.2rem] p-5 grid grid-cols-3 text-center divide-x divide-[#122845]">
+            <div class="px-2">
+                <div class="text-xl font-black text-white">500K+</div>
+                <div class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mt-1">SPIELER</div>
+            </div>
+            <div class="px-2">
+                <div class="text-xl font-black text-white">4.8★</div>
+                <div class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mt-1">APP-BEWERTUNG</div>
+            </div>
+            <div class="px-2">
+                <div class="text-xl font-black text-white">$342</div>
+                <div class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mt-1">Ø TAGESVERDIENST</div>
+            </div>
+        </section>
+
+        <!-- FOOTER DISCLAIMER & LINKS -->
+        <footer class="text-center text-[10px] text-slate-500 px-4 space-y-3 mt-1 pb-4">
+            <p class="leading-relaxed">
+                Verfügbarkeit, Belohnungen und Bedingungen können je nach Profil, Standort und bestätigten Aufgaben variieren. Nichts ist garantiert, alles hängt von deiner Aktivität ab.
+            </p>
+            <div class="flex justify-center gap-4 text-slate-400 font-medium">
+                <a href="#" class="hover:underline">Datenschutz</a>
+                <a href="#" class="hover:underline">Nutzungsbedingungen</a>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- FIXED BOTTOM STICKY CTA BUTTON -->
+    <div class="fixed bottom-0 left-0 right-0 p-4 bg-[#03060c]/95 backdrop-blur-md border-t border-[#122845] flex flex-col items-center justify-center z-50">
+        <div class="text-[11px] text-slate-400 mb-2.5 flex items-center gap-2 font-medium">
+            <span class="w-2 h-2 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]"></span> 
+            Jetzt verfügbar für iOS und Android
+        </div>
+        
+        <a id="cta-button" href="https://taprkr.com/r/eyJ0IjoiZnJlZWNhc2gtY3BpIiwidGlkIjoiNzdjOGZlYjc5ODc4NDBjNTJlZDYiLCJ0cyI6MTc5MDE2MTg2ODQ1N30" class="cta-btn w-full max-w-md text-white font-black py-4 px-6 rounded-2xl text-center text-base sm:text-lg transition duration-200 block tracking-wide">
+            Jetzt herunterladen — $5 Bonus sichern
+        </a>
+    </div>
+
+    <!-- JAVASCRIPT ANIMATION ENGINE -->
+    <script>
+        const canvas = document.getElementById('gameplayCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('game-over-overlay');
+        const earnedEl = document.getElementById('earnedAmount');
+
+        let cw, ch;
+
+        function resizeCanvas() {
+            cw = canvas.parentElement.clientWidth;
+            ch = canvas.parentElement.clientHeight;
+            
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = cw * dpr;
+            canvas.height = ch * dpr;
+            canvas.style.width = cw + 'px';
+            canvas.style.height = ch + 'px';
+            
+            ctx.scale(dpr, dpr);
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const fruitSVGs = [
+            // Watermelon
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M 10,35 A 40,40 0 0,0 90,35 Z" fill="%230284c7"/><path d="M 16,35 A 34,34 0 0,0 84,35 Z" fill="%2338bdf8"/><circle cx="35" cy="48" r="3.5" fill="%23041024"/><circle cx="50" cy="58" r="3.5" fill="%23041024"/><circle cx="65" cy="48" r="3.5" fill="%23041024"/><circle cx="42" cy="40" r="3" fill="%23041024"/><circle cx="58" cy="40" r="3" fill="%23041024"/></svg>',
+            // Orange/Blue Orb
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="55" r="38" fill="%232563eb"/><circle cx="50" cy="55" r="32" fill="%2360a5fa"/><path d="M 50,17 C 65,5 75,20 50,17 Z" fill="%230ea5e9"/><circle cx="38" cy="40" r="5" fill="%23ffffff" opacity="0.35"/></svg>',
+            // Cyan Gem
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M 20,50 Q 15,20 50,20 Q 85,20 80,50 Q 85,80 50,80 Q 15,80 20,50 Z" fill="%2306b6d4"/><path d="M 50,20 C 65,8 75,22 50,20 Z" fill="%2322d3ee"/><circle cx="38" cy="38" r="5" fill="%23ffffff" opacity="0.35"/></svg>',
+            // Indigo Berry
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M 50,22 C 20,22 15,50 30,82 C 40,95 60,95 70,82 C 85,50 80,22 50,22 Z" fill="%231d4ed8"/><path d="M 50,22 L 35,10 L 45,18 L 50,8 L 55,18 L 65,10 Z" fill="%2338bdf8"/><circle cx="38" cy="42" r="2.5" fill="%23bae6fd"/><circle cx="62" cy="42" r="2.5" fill="%23bae6fd"/><circle cx="50" cy="55" r="2.5" fill="%23bae6fd"/><circle cx="38" cy="68" r="2.5" fill="%23bae6fd"/><circle cx="62" cy="68" r="2.5" fill="%23bae6fd"/><circle cx="50" cy="80" r="2.5" fill="%23bae6fd"/></svg>'
+        ];
+
+        const fruitImages = fruitSVGs.map(src => {
+            const img = new Image();
+            img.src = src;
+            return img;
+        });
+
+        let activeFruits = [];
+        let halfFruits = [];
+        let floatingTexts = [];
+        let sliceLines = [];
+        let currentEarned = 16.00;
+        let isGameOver = false;
+        let gameFrame = 0;
+
+        class WholeFruit {
+            constructor() {
+                this.x = Math.random() * (cw - 80) + 40;
+                this.y = ch + 40;
+                this.vx = (Math.random() - 0.5) * 2.5;
+                this.vy = -(Math.random() * 2 + 8.5);
+                this.img = fruitImages[Math.floor(Math.random() * fruitImages.length)];
+                this.size = 56;
+                this.rotation = 0;
+                this.rotSpeed = (Math.random() - 0.5) * 0.08;
+                this.sliced = false;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.16;
+                this.rotation += this.rotSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.drawImage(this.img, -this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        class HalfFruit {
+            constructor(x, y, img, side, size) {
+                this.x = x;
+                this.y = y;
+                this.img = img;
+                this.side = side;
+                this.size = size;
+                this.vx = side === 'left' ? -3 : 3;
+                this.vy = -2.5;
+                this.rotation = side === 'left' ? -0.3 : 0.3;
+                this.rotSpeed = side === 'left' ? -0.12 : 0.12;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.22;
+                this.rotation += this.rotSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                
+                if (this.side === 'left') {
+                    ctx.drawImage(this.img, 0, 0, 50, 100, -this.size / 2, -this.size / 2, this.size / 2, this.size);
+                } else {
+                    ctx.drawImage(this.img, 50, 0, 50, 100, 0, -this.size / 2, this.size / 2, this.size);
+                }
+                ctx.restore();
+            }
+        }
+
+        class FloatingText {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.text = '+$2.00';
+                this.vy = -1.8;
+                this.alpha = 1;
+            }
+
+            update() {
+                this.y += this.vy;
+                this.alpha -= 0.025;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.font = '900 26px Inter, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowColor = 'rgba(56, 189, 248, 0.6)';
+                ctx.shadowBlur = 12;
+                ctx.textAlign = 'center';
+                ctx.fillText(this.text, this.x, this.y);
+                ctx.restore();
+            }
+        }
+
+        function sliceFruit(fruit) {
+            sliceLines.push({
+                x1: fruit.x - 55, y1: fruit.y - 25,
+                x2: fruit.x + 55, y2: fruit.y + 25,
+                alpha: 1
+            });
+
+            halfFruits.push(new HalfFruit(fruit.x, fruit.y, fruit.img, 'left', fruit.size));
+            halfFruits.push(new HalfFruit(fruit.x, fruit.y, fruit.img, 'right', fruit.size));
+            floatingTexts.push(new FloatingText(fruit.x, fruit.y - 20));
+
+            if (currentEarned < 86.00) {
+                currentEarned += 2.00;
+                if (currentEarned > 86.00) currentEarned = 86.00;
+                earnedEl.innerText = currentEarned.toFixed(2);
+            }
+        }
+
+        function drawBlueBackground() {
+            let grad = ctx.createLinearGradient(0, 0, 0, ch);
+            grad.addColorStop(0, '#0a1f3d');
+            grad.addColorStop(0.5, '#061326');
+            grad.addColorStop(1, '#020710');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, cw, ch);
+
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.04)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < cw; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, ch);
+                ctx.stroke();
+            }
+        }
+
+        function animate() {
+            drawBlueBackground();
+
+            if (!isGameOver) {
+                if (gameFrame % 65 === 0 && currentEarned < 86.00) {
+                    activeFruits.push(new WholeFruit());
+                }
+
+                for (let i = activeFruits.length - 1; i >= 0; i--) {
+                    let f = activeFruits[i];
+                    f.update();
+                    f.draw();
+
+                    if (!f.sliced && f.vy > -1.5 && f.y < ch * 0.6) {
+                        f.sliced = true;
+                        sliceFruit(f);
+                        activeFruits.splice(i, 1);
+                    } else if (f.y > ch + 60) {
+                        activeFruits.splice(i, 1);
+                    }
+                }
+
+                if (currentEarned >= 86.00 && !isGameOver) {
+                    setTimeout(() => {
+                        isGameOver = true;
+                        overlay.classList.add('active');
+                    }, 600);
+                }
+            }
+
+            for (let i = halfFruits.length - 1; i >= 0; i--) {
+                let hf = halfFruits[i];
+                hf.update();
+                hf.draw();
+                if (hf.y > ch + 60) {
+                    halfFruits.splice(i, 1);
+                }
+            }
+
+            for (let i = sliceLines.length - 1; i >= 0; i--) {
+                let s = sliceLines[i];
+                ctx.strokeStyle = `rgba(125, 211, 252, ${s.alpha})`;
+                ctx.lineWidth = 3.5;
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.moveTo(s.x1, s.y1);
+                ctx.lineTo(s.x2, s.y2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                s.alpha -= 0.08;
+                if (s.alpha <= 0) sliceLines.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                let ft = floatingTexts[i];
+                ft.update();
+                ft.draw();
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            gameFrame++;
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        const sampleUsers = [
+            { name: 'Jake R.', amount: '$20.00' },
+            { name: 'Emily T.', amount: '$18.20' },
+            { name: 'Noah W.', amount: '$65.10' },
+            { name: 'Sarah M.', amount: '$34.50' }
+        ];
+        let userIdx = 0;
+        setInterval(() => {
+            userIdx = (userIdx + 1) % sampleUsers.length;
+            document.getElementById('ticker-name').innerText = sampleUsers[userIdx].name;
+            document.getElementById('ticker-amount').innerText = sampleUsers[userIdx].amount;
+        }, 3500);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentParams = window.location.search;
+            const ctaBtn = document.getElementById('cta-button');
+            if (currentParams && ctaBtn && ctaBtn.href) {
+                ctaBtn.href += (ctaBtn.href.includes('?') ? '&' : '?') + currentParams.substring(1);
+            }
+        });
+    </script>
+</body>
+</html>
